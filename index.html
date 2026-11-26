@@ -617,7 +617,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 --><script id="lipaz-config">// The embedded lesson is connected. Preview does not send or store personal data.
 // A verified registration/email service is still required before enabling live mode.
-window.LIPAZ_CONFIG = {embeddedVideo:true, mode:"preview", registrationEndpoint:"", guideVideoUrl:"", thankYouPath:"#thank-you", whatsappUrl:"https://chat.whatsapp.com/Jy27BxlmH5A2yZROwB1J0g"};</script><script id="lipaz-behavior">(() => {
+window.LIPAZ_CONFIG = {embeddedVideo:true, mode:"live", registrationEndpoint:"smoove",
+  smooveMain:{url:"https://embed.vp4.me/LandingPage,cb69b577-dd77-475d-8df0-697d073527a3,628534.aspx?r=1009", form:"fd_gUForm__c286df51f5f1492cb5937d09fb38d225"},
+  smooveOther:{url:"", form:""}, guideVideoUrl:"", thankYouPath:"#thank-you", whatsappUrl:"https://chat.whatsapp.com/Jy27BxlmH5A2yZROwB1J0g"};</script><script id="lipaz-behavior">(() => {
   'use strict';
   const config = Object.freeze({
     mode: 'preview',
@@ -893,6 +895,40 @@ window.LIPAZ_CONFIG = {embeddedVideo:true, mode:"preview", registrationEndpoint:
     button.disabled = true; button.setAttribute('aria-busy', 'true'); button.textContent = 'שולחת…';
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);
+    if (config.registrationEndpoint === 'smoove') {
+      const other = form.elements.namedItem('otherDate').checked;
+      const target = (other && config.smooveOther && config.smooveOther.url) ? config.smooveOther : config.smooveMain;
+      const p = 'uf__' + target.form + '_';
+      const fields = { RedirectToUrl: 'thanks', uf_submit: target.form };
+      fields[p + 'first_name'] = first.value.trim();
+      fields[p + 'last_name'] = last.value.trim();
+      fields[p + 'email'] = email.value.trim();
+      fields[p + 'mobile'] = phone.value.replace(/[^\d+]/g, '');
+      fields[p + 'company'] = child.value.trim();
+      fields[p + 'city'] = grade.value + ((other && !(config.smooveOther && config.smooveOther.url)) ? ' - מועד אחר' : '');
+      const frameName = 'smoove-frame-' + Date.now();
+      const frame = document.createElement('iframe');
+      frame.name = frameName; frame.title = 'smoove'; frame.hidden = true; frame.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(frame);
+      const post = document.createElement('form');
+      post.method = 'POST'; post.action = target.url; post.target = frameName; post.acceptCharset = 'UTF-8'; post.hidden = true;
+      Object.keys(fields).forEach(name => { const i = document.createElement('input'); i.type = 'hidden'; i.name = name; i.value = fields[name]; post.appendChild(i); });
+      document.body.appendChild(post);
+      let done = false;
+      const finish = ok => {
+        if (done) return; done = true;
+        clearTimeout(timeout); requestInProgress = false; button.disabled = false;
+        button.setAttribute('aria-busy', 'false'); button.textContent = originalButton;
+        setTimeout(() => { post.remove(); frame.remove(); }, 1000);
+        if (ok) goToThanks(); else error.textContent = 'לא התקבל אישור על השליחה. בדקי את החיבור ונסי שוב בעוד רגע.';
+      };
+      frame.addEventListener('load', () => finish(true));
+      clearTimeout(timeout);
+      const smooveTimeout = setTimeout(() => finish(navigator.onLine !== false), 9000);
+      frame.addEventListener('load', () => clearTimeout(smooveTimeout));
+      post.submit();
+      return;
+    }
     try {
       const endpoint = new URL(config.registrationEndpoint, location.href);
       if (endpoint.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(endpoint.hostname)) throw new Error('HTTPS is required');

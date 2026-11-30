@@ -629,7 +629,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 --><script id="lipaz-config">// Preview only. Add the full video and a verified registration service before going live.
-window.LIPAZ_CONFIG = {mode:"preview", registrationEndpoint:"", guideVideoUrl:"", thankYouPath:"#thank-you", whatsappUrl:"https://chat.whatsapp.com/Jy27BxlmH5A2yZROwB1J0g"};</script><script id="lipaz-behavior">(() => {
+window.LIPAZ_CONFIG = {mode:"live", registrationEndpoint:"smoove", smoove:{url:"https://embed.vp4.me/LandingPage,cb69b577-dd77-475d-8df0-697d073527a3,628947.aspx?r=1009", form:"fd_gUForm__040373e3f5e04dceaa16a476327a560a"}, guideVideoUrl:"", thankYouPath:"#thank-you", whatsappUrl:"https://chat.whatsapp.com/Jy27BxlmH5A2yZROwB1J0g"};</script><script id="lipaz-behavior">(() => {
   'use strict';
   const config = Object.freeze({
     mode: 'preview',
@@ -823,6 +823,42 @@ window.LIPAZ_CONFIG = {mode:"preview", registrationEndpoint:"", guideVideoUrl:""
     if (requestInProgress || !validate()) return;
     error.textContent = '';
     if (isPreview) { goToThanks(); return; }
+    if (config.registrationEndpoint === 'smoove' && config.smoove) {
+      if (form.elements.namedItem('website').value) { error.textContent = 'לא ניתן לשלוח את הטופס. נסי שוב.'; return; }
+      requestInProgress = true;
+      button.disabled = true; button.setAttribute('aria-busy', 'true'); button.textContent = 'שולחת…';
+      const target = config.smoove;
+      const p = 'uf__' + target.form + '_';
+      const childEl = form.elements.namedItem('childName');
+      const gradeEl = form.elements.namedItem('grade');
+      const fields = { RedirectToUrl: 'thanks', uf_submit: target.form };
+      fields[p + 'first_name'] = first.value.trim();
+      fields[p + 'last_name'] = last.value.trim();
+      fields[p + 'email'] = email.value.trim();
+      fields[p + 'mobile'] = phone.value.replace(/[^\d+]/g, '');
+      fields[p + 'address'] = childEl ? childEl.value.trim() : '';
+      fields[p + 'city'] = gradeEl ? gradeEl.value : '';
+      const frameName = 'smoove-frame-' + Date.now();
+      const frame = document.createElement('iframe');
+      frame.name = frameName; frame.title = 'smoove'; frame.hidden = true; frame.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(frame);
+      const post = document.createElement('form');
+      post.method = 'POST'; post.action = target.url; post.target = frameName; post.acceptCharset = 'UTF-8'; post.hidden = true;
+      Object.keys(fields).forEach(name => { const i = document.createElement('input'); i.type = 'hidden'; i.name = name; i.value = fields[name]; post.appendChild(i); });
+      document.body.appendChild(post);
+      let done = false;
+      const finish = ok => {
+        if (done) return; done = true;
+        requestInProgress = false; button.disabled = false;
+        button.setAttribute('aria-busy', 'false'); button.textContent = originalButton;
+        setTimeout(() => { post.remove(); frame.remove(); }, 1000);
+        if (ok) goToThanks(); else error.textContent = 'לא התקבל אישור על השליחה. בדקי את החיבור ונסי שוב בעוד רגע.';
+      };
+      const smooveTimeout = setTimeout(() => finish(navigator.onLine !== false), 9000);
+      frame.addEventListener('load', () => { clearTimeout(smooveTimeout); finish(true); });
+      post.submit();
+      return;
+    }
     if (!config.registrationEndpoint || !config.guideVideoUrl) {
       error.textContent = 'ההרשמה עדיין לא זמינה. אפשר להצטרף בינתיים לקבוצת הוואטסאפ השקטה.';
       return;

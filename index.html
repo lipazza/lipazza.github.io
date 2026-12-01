@@ -619,7 +619,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 // A verified registration/email service is still required before enabling live mode.
 window.LIPAZ_CONFIG = {embeddedVideo:true, mode:"live", registrationEndpoint:"smoove",
   smooveMain:{url:"https://embed.vp4.me/LandingPage,cb69b577-dd77-475d-8df0-697d073527a3,628534.aspx?r=1009", form:"fd_gUForm__c286df51f5f1492cb5937d09fb38d225"},
-  smooveOther:{url:"", form:""}, guideVideoUrl:"", thankYouPath:"#thank-you", whatsappUrl:"https://chat.whatsapp.com/B6fxzVs0bC6JopNu5tYiZr"};
+  smooveOther:{url:"https://embed.vp4.me/LandingPage,cb69b577-dd77-475d-8df0-697d073527a3,629008.aspx?r=1009", form:"fd_gUForm__0c9123ee85bf473fab5e0435c871be53"}, guideVideoUrl:"", thankYouPath:"#thank-you", whatsappUrl:"https://chat.whatsapp.com/B6fxzVs0bC6JopNu5tYiZr"};
 // Weekly trial sessions: each one switches to the next after it ends (18:15 Israel time).
 (function () {
   var sessions = [
@@ -924,6 +924,8 @@ window.LIPAZ_CONFIG = {embeddedVideo:true, mode:"live", registrationEndpoint:"sm
       fields[p + 'mobile'] = phone.value.replace(/[^\d+]/g, '');
       fields[p + 'company'] = child.value.trim();
       fields[p + 'city'] = grade.value + ((other && !(config.smooveOther && config.smooveOther.url)) ? ' - מועד אחר' : '');
+      const sd = document.querySelector('[data-session-date]');
+      fields[p + 'address'] = other ? 'מועד נוסף - אעדכן אתכם כשייפתח' : ('יום שני, ' + (sd ? sd.textContent.trim() : '') + ', 17:15-18:15');
       const frameName = 'smoove-frame-' + Date.now();
       const frame = document.createElement('iframe');
       frame.name = frameName; frame.title = 'smoove'; frame.hidden = true; frame.setAttribute('aria-hidden', 'true');

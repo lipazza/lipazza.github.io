@@ -126,5 +126,21 @@ h1{font-family:'Fredoka','Assistant',sans-serif;color:var(--green);font-size:26p
  });
 })();
 </script>
+<script>
+/* מונה כניסות פשוט: כמה פעמים נפתח הדף ומאיזה מקום הגיעו */
+(function(){try{
+var page=(location.pathname.split('/').pop()||'index.html').replace('.html','')||'index';
+var q=new URLSearchParams(location.search);
+var src=(q.get('ref')||q.get('utm_source')||'').toLowerCase();
+if(!src){var r=document.referrer||'';
+ src=/facebook|fb\./.test(r)?'fb':/instagram/.test(r)?'ig':/whatsapp/.test(r)?'wa':(r&&r.indexOf(location.host)<0?'other':'direct');}
+src=src.replace(/[^a-z0-9]/g,'').slice(0,12)||'direct';
+var base='https://abacus.jasoncameron.dev/hit/lipazza-ziur/';
+function hit(k){try{fetch(base+k,{mode:'no-cors',keepalive:true});}catch(e){}}
+hit(page+'-open-'+src);
+var seen=false;try{seen=localStorage.getItem('seen-'+page)==='1';localStorage.setItem('seen-'+page,'1');}catch(e){}
+if(!seen)hit(page+'-people-'+src);
+}catch(e){}})();
+</script>
 </body>
 </html>
